@@ -1,0 +1,11 @@
+ERROR
+
+src/app/feature/dashboard/admin/admin-dashboard.component.html:13:41 - error TS2554: Expected 4 arguments, but got 3.
+
+13     <form #regForm="ngForm" (ngSubmit)="registerSelected(username.value, email.value, password.value)">
+                                           ~~~~~~~~~~~~~~~~
+
+  src/app/feature/dashboard/admin/admin-dashboard.component.ts:6:16
+    6   templateUrl: './admin-dashboard.component.html',
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    Error occurs in the template of component AdminDashboardComponent.

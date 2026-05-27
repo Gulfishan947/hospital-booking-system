@@ -1,0 +1,10 @@
+<div class="d-flex flex-row vh-100" *ngIf="!isLandingPage()">
+  <app-navbar></app-navbar>
+  <div class="container vh-100 w-100 overflow-auto">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<div *ngIf="isLandingPage()">
+  <router-outlet></router-outlet>
+</div>

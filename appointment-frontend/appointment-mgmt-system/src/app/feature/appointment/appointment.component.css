@@ -1,0 +1,4 @@
+/* Button colors aligned with global turquoise/dark gray theme */
+.custom-create-btn { color: white; background-color: var(--accent); }
+.custom-create { color: white; background-color: var(--accent-2); }
+.btn-update{ color: white; background-color: var(--accent); }

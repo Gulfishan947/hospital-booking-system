@@ -1,0 +1,139 @@
+<div class="card w-100" *ngIf="!readonly">
+    <div class="card-header">
+        <span>Create Appointment</span>
+    </div>
+    <div class="card-body">
+        <!-- Doctor Unavailable Warning Display -->
+        <div *ngIf="doctorUnavailableWarning" class="alert alert-danger mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ doctorUnavailableWarning }}
+            <button class="btn btn-sm btn-outline-danger ms-2" (click)="refreshData()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+            </button>
+        </div>
+
+        <!-- Conflict Warning Display - Only for new appointments -->
+        <div *ngIf="isInserted && getConflictWarning()" class="alert alert-warning mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Warning: Conflicting Appointment</strong>
+            <button class="btn btn-sm btn-outline-warning ms-2" (click)="refreshData()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+            </button>
+        </div>
+
+        <form action="" class="form-group" [formGroup]="appointmentForm">
+            <input type="hidden" name="id" id="id" class="form-control" placeholder="Enter Patient Name"
+                formControlName="id">
+            <div class="d-flex flex-row">
+                <div class="w-100">
+                    <label for="patientName" class="form-label">Patient</label>
+                    <input type="text" name="patientName" id="patientName" class="form-control"
+                        placeholder="Patient" formControlName="patientName">
+                </div>
+                <div class="w-100">
+                    <label for="doctorName" class="form-label">Doctor</label>
+                    <select name="doctorName" id="doctorName" class="form-select  form-control" formControlName="doctorName" (change)="onDoctorChange()">
+                        <option value="" disabled selected>Doctor</option>
+                        <option *ngFor="let d of availableDoctors" [value]="d.name">
+                            {{d.name}}
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex flex-row ">
+                <div class="w-100 mt-1">
+                    <label for="appointmentDate" class="form-label">Appointment Date</label>
+                    <input type="date" name="appointmentDate" id="appointmentDate"
+                        class="form-control" formControlName="appointmentDate" (change)="onDateOrTimeChange()" placeholder="Appointment Date">
+                </div>
+                <div class="w-100 mt-1">
+                    <label for="appointmentTime" class="form-label">Appointment Time</label>
+                    <input type="time" name="appointmentTime" id="appointmentTime"
+                        class="form-control" formControlName="appointmentTime" (change)="onDateOrTimeChange()" placeholder="Appointment Time">
+                </div>
+                <div class="w-100 mt-1">
+                    <label for="status" class="form-label">Status</label>
+                    <select name="status" id="status" class="form-select  form-control" formControlName="status">
+                        <option value="" disabled selected>Status</option>
+                        <option value="SCHEDULED">SCHEDULED</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" id="description" placeholder="Description"
+                    formControlName="description"></textarea>
+            </div>
+
+            <div *ngIf="!readonly && isInserted" >
+                <button (click)="insert()" class="w-100 btn custom-create-btn mt-2" >Create appointment</button>
+            </div>
+
+            <div class="d-flex flex-row" *ngIf="!readonly && !isInserted">
+                <button (click)="update()" class="w-100 btn btn-warning mt-2 me-2">Update appointment</button>
+                <button (click)="revert()" class="w-100 btn btn-primary mt-2 ms-2">Back</button>
+                
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="card w-100 mt-2 mb-2">
+    <div class="card-header d-flex flex-row justify-content-between">
+        <div class="d-flex align-items-center">
+            <span>Show Appointments</span>
+        </div>
+        <div class="d-flex flex-row align-items-center">
+            <button class="btn btn-outline-primary btn-sm me-2" (click)="refreshData()" title="Refresh appointments and doctor availability">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+            <select class="form-select me-2" [(ngModel)]="sortKey" (ngModelChange)="applySort()">
+                <option [ngValue]="'id'">Filter By Id</option>
+                <option [ngValue]="'patientName'">Filter By Name</option>
+            </select>
+            <select class="form-select me-2" [(ngModel)]="sortDirection" (ngModelChange)="applySort()">
+                <option [ngValue]="'asc'">Ascending</option>
+                <option [ngValue]="'desc'">Descending</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th *ngIf="authService.getUser()?.role === 'ADMIN'">Staff Member</th>
+                    <th>Update</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody *ngFor="let appointment of displayedAppointments">
+                <tr>
+                    <td>{{appointment.id}}</td>
+                    <td>{{appointment.patientName}}</td>
+                    <td>{{appointment.doctorName}}</td>
+                    <td>{{appointment.appointmentDateTime.replace('T', 'T') + ':00'}}</td>
+                    <td>{{appointment.status}}</td>
+                    <td *ngIf="authService.getUser()?.role === 'ADMIN'">{{appointment.staffMember}}</td>
+                    <td>
+                        <button class="btn btn-update" *ngIf="!readonly" (click)="updateToPatchInformation(appointment)">Update</button>
+                        <div *ngIf="readonly" class="d-flex gap-2">
+                            <button class="btn btn-sm btn-success" (click)="complete(appointment.id); $event.stopPropagation()">Complete</button>
+                            <button class="btn btn-sm btn-secondary" (click)="cancel(appointment.id); $event.stopPropagation()">Cancel</button>
+                        </div>
+                    </td>
+                    
+                    <td><button class="btn custom-create " *ngIf="!readonly" (click)="delete(appointment.id)">Delete</button></td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>

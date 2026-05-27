@@ -1,0 +1,360 @@
+<div class="admin-dashboard-container">
+  <!-- Admin Header -->
+  <div class="admin-header mb-4">
+    <h2 class="admin-title">
+      <i class="bi bi-shield-lock me-2"></i>Admin Dashboard
+    </h2>
+    <p class="admin-subtitle">Welcome, {{ auth.getUser()?.username || 'Admin' }}. Manage your hospital system.</p>
+  </div>
+
+  <!-- User Counts Section -->
+  <div class="row mb-4">
+    <div class="col-12 mb-3">
+      <button class="btn btn-outline-primary btn-sm me-2" (click)="loadUserCounts()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh Counts
+      </button>
+      <button class="btn btn-outline-primary btn-sm me-2" (click)="loadAppointments()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh Appointments
+      </button>
+      <button class="btn btn-outline-primary btn-sm" (click)="loadDoctors()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh Doctors
+      </button>
+    </div>
+    <div class="col-md-6 mb-3">
+      <div class="stat-card bg-primary text-white">
+        <div class="stat-card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="stat-card-title">Total Staff</h5>
+              <h2 class="mb-0">{{ staffCount }}</h2>
+            </div>
+            <i class="bi bi-people stat-card-icon"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <div class="stat-card bg-success text-white">
+        <div class="stat-card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title">Total Doctors</h5>
+              <h2 class="mb-0">{{ doctorCount }}</h2>
+            </div>
+            <i class="bi bi-heart-pulse stat-card-icon"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Registration Section (visible only when section=registration) -->
+  <div class="card mb-4" *ngIf="showRegistration">
+    <div class="card-header">
+      <h5><i class="bi bi-person-plus me-2"></i>Register New User</h5>
+    </div>
+    <div class="card-body">
+      <div *ngIf="successMessage" class="alert alert-success" role="alert">
+        <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+      </div>
+      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ errorMessage }}
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label">Registration Type</label>
+        <select class="form-select" [(ngModel)]="registrationType" name="registrationType">
+          <option value="STAFF">Staff</option>
+          <option value="DOCTOR">Doctor</option>
+        </select>
+      </div>
+
+      <form [formGroup]="registrationForm" (ngSubmit)="registerSelected()" (ngModelChange)="successMessage=''; errorMessage=''">
+        <div class="row">
+          <div class="col-md-6 mb-2">
+            <label class="form-label">Username</label>
+            <input class="form-control" formControlName="username" placeholder="Username" />
+            <div *ngIf="registrationForm.get('username')?.invalid && registrationForm.get('username')?.touched" class="text-danger small">
+              <div *ngIf="registrationForm.get('username')?.errors?.['required']">Username is required</div>
+              <div *ngIf="registrationForm.get('username')?.errors?.['minlength']">Username must be at least 3 characters</div>
+            </div>
+          </div>
+          <div class="col-md-6 mb-2">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" formControlName="email" placeholder="Email"/>
+            <div *ngIf="registrationForm.get('email')?.invalid && registrationForm.get('email')?.touched" class="text-danger small">
+              <div *ngIf="registrationForm.get('email')?.errors?.['required']">Email is required</div>
+              <div *ngIf="registrationForm.get('email')?.errors?.['email']">Please enter a valid email</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-2">
+            <label class="form-label">Phone</label>
+            <input class="form-control" formControlName="phone" placeholder="Phone" />
+            <div *ngIf="registrationForm.get('phone')?.invalid && registrationForm.get('phone')?.touched" class="text-danger small">
+              <div *ngIf="registrationForm.get('phone')?.errors?.['required']">Phone is required</div>
+              <div *ngIf="registrationForm.get('phone')?.errors?.['pattern']">Phone must start with 6/7/8/9 and be 10 digits</div>
+            </div>
+          </div>
+          <div class="col-md-6 mb-2">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password" placeholder="Password" />
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePasswordVisibility()">
+                <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            <div *ngIf="registrationForm.get('password')?.invalid && registrationForm.get('password')?.touched" class="text-danger small">
+              <div *ngIf="registrationForm.get('password')?.errors?.['required']">Password is required</div>
+              <div *ngIf="registrationForm.get('password')?.errors?.['minlength']">Password must be at least 8 characters</div>
+              <div *ngIf="registrationForm.get('password')?.errors?.['pattern']">Password must include upper, lower, number, and special character</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-2">
+            <label class="form-label">Confirm Password</label>
+            <div class="input-group">
+              <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" formControlName="confirmPassword" placeholder="Confirm Password" />
+              <button class="btn btn-outline-secondary" type="button" (click)="toggleConfirmPasswordVisibility()">
+                <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            <div *ngIf="registrationForm.get('confirmPassword')?.invalid && registrationForm.get('confirmPassword')?.touched" class="text-danger small">
+              <div *ngIf="registrationForm.get('confirmPassword')?.errors?.['required']">Confirm password is required</div>
+              <div *ngIf="registrationForm.get('confirmPassword')?.errors?.['passwordMismatch']">Passwords do not match</div>
+            </div>
+          </div>
+          <div class="col-md-6 mb-2">
+            <label class="form-label">Secret Question</label>
+            <select class="form-select mb-2" formControlName="secretQuestion">
+              <option [ngValue]="'CITY'">What is your favorite city?</option>
+              <option [ngValue]="'SPORT'">What is your favorite sport?</option>
+              <option [ngValue]="'TOURIST_PLACE'">What is your favorite tourist place?</option>
+            </select>
+            <div class="input-group">
+              <input [type]="showSecretAnswer ? 'text' : 'password'" class="form-control" formControlName="secretQuestionAnswer" placeholder="Enter your answer" />
+              <button class="btn btn-outline-secondary" type="button" (click)="toggleSecretAnswerVisibility()">
+                <i class="bi" [ngClass]="showSecretAnswer ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            <div *ngIf="registrationForm.get('secretQuestionAnswer')?.invalid && registrationForm.get('secretQuestionAnswer')?.touched" class="text-danger small">
+              <div *ngIf="registrationForm.get('secretQuestionAnswer')?.errors?.['required']">Secret question answer is required</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit" [disabled]="registrationForm.invalid">
+          <i class="bi bi-person-plus me-2"></i>Register {{ registrationType === 'STAFF' ? 'Staff' : 'Doctor' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Appointment Creation Section (visible only when section=staff) -->
+  <div class="card mb-4" *ngIf="showStaffSections && !showApprovals && !showDoctorSections && !showRegistration">
+    <div class="card-header">
+      <h5><i class="bi bi-calendar-plus me-2"></i>Create New Appointment</h5>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        As an Admin, you can create appointments with any status (Scheduled, Completed, or Cancelled).
+      </div>
+      
+      <!-- Appointment Management Component with Admin Permissions -->
+      <div class="appointment-section">
+        <app-appointment [readonly]="false"></app-appointment>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin All Appointments Overview (visible only when no section is selected) -->
+  <div class="card mb-4" *ngIf="!showStaffSections && !showDoctorSections && !showRegistration && !showApprovals">
+    <div class="card-header">
+      <h5><i class="bi bi-people me-2"></i>All Appointments Overview</h5>
+      <small class="text-muted">(View all appointments from all staff members)</small>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        As an Admin, you can view all appointments from all staff members. 
+        You can also create new appointments with any status using the section above.
+      </div>
+      
+      <!-- Appointment List (Read-only) -->
+      <div class="appointment-list">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6>All Appointments</h6>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" [(ngModel)]="selectedStaffFilter" (ngModelChange)="filterByStaffMember()">
+              <option value="all">All Staff Members</option>
+              <option *ngFor="let staff of availableStaffMembers" [value]="staff">{{staff}}</option>
+            </select>
+            <select class="form-select form-select-sm" [(ngModel)]="sortKey" (ngModelChange)="applySort()">
+              <option [ngValue]="'id'">Filter By Id</option>
+              <option [ngValue]="'patientName'">Filter By Name</option>
+            </select>
+            <select class="form-select form-select-sm" [(ngModel)]="sortDirection" (ngModelChange)="applySort()">
+              <option [ngValue]="'asc'">Ascending</option>
+              <option [ngValue]="'desc'">Descending</option>
+            </select>
+          </div>
+        </div>
+        
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Staff Member</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody *ngFor="let appointment of displayedAppointments">
+            <tr>
+              <td>{{appointment.id}}</td>
+              <td>{{appointment.patientName}}</td>
+              <td>{{appointment.doctorName}}</td>
+              <td>{{appointment.appointmentDateTime.replace('T', 'T') + ':00'}}</td>
+              <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(appointment.status)">
+                  {{appointment.status}}
+                </span>
+              </td>
+              <td>
+                <span class="badge bg-info">{{appointment.staffMember}}</span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-success" (click)="complete(appointment.id); $event.stopPropagation()">Complete</button>
+                <button class="btn btn-sm btn-secondary" (click)="cancel(appointment.id); $event.stopPropagation()">Cancel</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doctor Dashboard Content (visible only when section=doctor) -->
+  <div class="card mb-4" *ngIf="showDoctorSections && !showApprovals && !showRegistration">
+    <div class="card-header">
+      <h5><i class="bi bi-heart-pulse me-2"></i>Doctor Dashboard - Availability Management</h5>
+      <small class="text-muted">(Read-only view for Admin)</small>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        As an Admin, you can view doctor availability and patient schedules but cannot modify them. 
+        Use the Doctor role for availability management.
+      </div>
+      
+      <!-- Doctor Availability Overview -->
+      <div class="availability-overview mb-4">
+        <h6>Doctor Availability Status</h6>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="availability-card available">
+              <i class="bi bi-check-circle-fill text-success"></i>
+              <span class="ms-2">Available Doctors: {{ getAvailableDoctorsCount() }}</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="availability-card unavailable">
+              <i class="bi bi-x-circle-fill text-secondary"></i>
+              <span class="ms-2">Unavailable Doctors: {{ getUnavailableDoctorsCount() }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Doctor List with Availability -->
+      <div class="doctor-list">
+        <h6>Doctor Status Overview</h6>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Doctor Name</th>
+                <th>Availability Status</th>
+                <th>Patient Count</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let doctor of doctors">
+                <td>{{ doctor.name }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getDoctorAvailabilityBadgeClass(doctor)">
+                    {{ getDoctorAvailabilityStatus(doctor) }}
+                  </span>
+                </td>
+                <td>{{ getDoctorPatientCount(doctor.name) }}</td>
+                <td>
+                  <span class="text-muted">Read-only</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Delete Approvals Section (visible only when section=approvals) -->
+  <div class="card" *ngIf="showApprovals">
+    <div class="card-header">
+      <h5><i class="bi bi-clock-history me-2"></i>Pending Delete Approvals</h5>
+    </div>
+    <div class="card-body">
+      <button class="btn btn-primary mb-3" (click)="loadApprovals()">
+        <i class="bi bi-arrow-clockwise me-2"></i>Refresh Approvals
+      </button>
+      
+      <div *ngIf="approvals.length === 0" class="text-center text-muted py-4">
+        <i class="bi bi-check-circle fs-1 text-success"></i>
+        <p class="mt-2">No pending approvals</p>
+      </div>
+      
+      <table *ngIf="approvals.length > 0" class="table table-striped">
+        <thead>
+          <tr>
+            <th>Approval ID</th>
+            <th>Appointment ID</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date/Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of approvals">
+            <td>{{a.id}}</td>
+            <td>{{a.appointmentId}}</td>
+            <td>{{a.appointment?.patientName || 'N/A'}}</td>
+            <td>{{a.appointment?.doctorName || 'N/A'}}</td>
+            <td>{{a.appointment?.appointmentDateTime || 'N/A'}}</td>
+            <td>
+              <span class="badge bg-warning">{{a.appointment?.status || 'N/A'}}</span>
+            </td>
+            <td>
+              <button class="btn btn-success btn-sm me-2" (click)="approve(a.id)">
+                <i class="bi bi-check me-1"></i>Approve
+              </button>
+              <button class="btn btn-danger btn-sm" (click)="deny(a.id)">
+                <i class="bi bi-x me-1"></i>Deny
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+

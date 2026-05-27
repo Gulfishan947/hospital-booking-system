@@ -1,0 +1,22 @@
+<div class="staff-dashboard-container">
+  <!-- Staff Header -->
+  <div class="staff-header mb-4">
+    <h2 class="staff-title">
+      <i class="bi bi-people me-2"></i>Staff Dashboard
+    </h2>
+    <p class="staff-subtitle">Welcome, {{ (auth.getUser()?.username || 'Staff') }}. Manage patient appointments and healthcare schedules.</p>
+  </div>
+
+  <!-- Welcome Alert -->
+  <div class="alert alert-success mb-4" role="alert">
+    <i class="bi bi-check-circle me-2"></i>
+    Hello {{ (auth.getUser()?.username || 'Staff') }}! You can create and manage patient appointments.
+  </div>
+
+  <!-- Appointment Management Component -->
+  <div class="appointment-section">
+    <app-appointment [readonly]="false"></app-appointment>
+  </div>
+</div>
+
+

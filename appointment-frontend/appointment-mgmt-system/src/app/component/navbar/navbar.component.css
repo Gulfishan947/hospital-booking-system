@@ -1,0 +1,143 @@
+.navbar-container {
+  height: 100vh;
+}
+
+.nav-link {
+  color: #ecf0f1 !important;
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  transition: all 0.3s ease;
+  padding: 12px 16px;
+}
+
+.nav-link:hover {
+  color: #ffffff !important;
+  background-color: rgba(52, 152, 219, 0.2) !important;
+  transform: translateX(5px);
+}
+
+.nav-link.active {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
+  box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+}
+
+.nav-link i {
+  font-size: 1.1rem;
+}
+
+/* User Profile Section */
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-info strong {
+  font-size: 1rem;
+  color: #ecf0f1;
+}
+
+.user-info small {
+  font-size: 0.8rem;
+  color: #bdc3c7;
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+}
+
+.dropdown-item {
+  color: #ecf0f1;
+  padding: 10px 20px;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  margin: 2px 8px;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(52, 152, 219, 0.2);
+  color: #ffffff;
+  transform: translateX(5px);
+}
+
+.dropdown-divider {
+  border-color: #34495e;
+  margin: 8px 16px;
+}
+
+/* Home Button */
+.btn-outline-light {
+  border: 2px solid #ecf0f1;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+  background-color: #ecf0f1;
+  color: #2c3e50;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(236, 240, 241, 0.3);
+}
+
+/* Hospital Booking System heading in red */
+.fs-4 {
+  color: #dc3545 !important;
+}
+
+/* Sign out option in red */
+.dropdown-item:last-child {
+  color: #dc3545 !important;
+}
+
+.dropdown-item:last-child:hover {
+  background-color: #dc3545 !important;
+  color: white !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .navbar-container {
+    width: 100%;
+    height: auto;
+  }
+  
+  .d-flex.flex-column {
+    width: 100% !important;
+  }
+  
+  .nav-link {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+  
+  .user-info strong {
+    font-size: 0.9rem;
+  }
+  
+  .user-info small {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .nav-link {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+  
+  .btn-outline-light {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}

@@ -1,0 +1,52 @@
+1.admin dashboard will be there who will register the hospiital staff members , doctors and then there will be two dashboards hospiital staff members dashboard 
+and doctors dashboard. and login page also which have the login of staff members and doctors .
+and also admin  you should 
+be able to manage 
+permissions, so that 
+staff/doctors cannot 
+delete appointments or 
+manage users.
+
+2.staff memeber dashboard will contain whatever is being shown on the frontend now and As a Staff member, you 
+should be able to delete 
+appointment. 
+(The admin should be 
+asked to confirm the 
+delete operation, this 
+should be reflected to 
+doctor) , As a Staff member, you 
+should be able to edit 
+appointment details even 
+if multiple staff members 
+are accessing.(Version 
+control must be 
+implemented),As a Staff member, you 
+should be able to add 
+appointment details even 
+if multiple staff members 
+are accessing.(Duplicates 
+must be handled)
+
+3.doctor dashboard will contain  you should 
+be able to view all your 
+appointments.(preferably 
+a dashboard),you should 
+be able to set your 
+availability 
+(Available/Not 
+Available). ,As a Doctor, you should 
+be able to set the 
+appointment status from 
+scheduled to cancelled/ 
+completed. 
+
+and it all should be connected to backend and all the related packages or apis need to be created for that so plan accordingly and also read all the each line thoroughly.
+
+
+
+
+
+
+
+
+

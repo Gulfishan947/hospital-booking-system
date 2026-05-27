@@ -1,0 +1,76 @@
+.staff-dashboard-container {
+  padding: 2rem;
+  background: url('/assets/hospitalpic.webp') center/cover no-repeat fixed;
+  min-height: 100vh;
+  position: relative;
+}
+
+.staff-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.staff-title {
+  color: #dc3545;
+  font-weight: 700;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.staff-subtitle {
+  color: #000000;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.alert {
+  border-radius: 15px;
+  border: none;
+  padding: 1.5rem;
+  font-size: 1.1rem;
+}
+
+.alert-success {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  color: #155724;
+  border-left: 4px solid #28a745;
+}
+
+.appointment-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .staff-dashboard-container {
+    padding: 1rem;
+  }
+  
+  .staff-title {
+    font-size: 2rem;
+  }
+  
+  .alert {
+    padding: 1rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .staff-dashboard-container {
+    padding: 0.5rem;
+  }
+  
+  .staff-title {
+    font-size: 1.8rem;
+  }
+  
+  .staff-subtitle {
+    font-size: 1rem;
+  }
+}
+
